@@ -26,9 +26,12 @@ jobs:
         run: |
           set -eu
           cd "$(mktemp -d)" && chmod 777 .
-          lista=$(sed -n 's/^Package: //p' /var/lib/apt/lists/michaljaniszewski204*_Packages | sort -u)
+          # W kontenerze apt trzyma spisy skompresowane, stąd apt-helper zamiast zwykłego odczytu
+          lista=$(/usr/lib/apt/apt-helper cat-file /var/lib/apt/lists/michaljaniszewski204*_Packages* | sed -n 's/^Package: //p' | sort -u)
+          test -n "$lista"
           apt-get download $lista
           ls -l
           apt-cache policy palarnia papieros-system
           # Komplet ma się dać zainstalować razem z zależnościami z Debiana
-          apt-get install -s --no-install-recommends $lista | tail -n 3
+          apt-get install -s --no-install-recommends $lista > /tmp/proba
+          tail -n 3 /tmp/proba
