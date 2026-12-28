@@ -1,0 +1,34 @@
+# Po każdym wydaniu sprawdza z czystego Debiana 13, czy opublikowane aktualizacje da się pobrać i czy podpis się zgadza.
+# Nie używa klucza ani żadnych sekretów.
+name: Sprawdź opublikowane aktualizacje
+on:
+  workflow_run:
+    workflows: [Wydaj aktualizacje]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sprawdz:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - name: Włącz aktualizacje tak, jak robi to użytkownik
+        run: |
+          apt-get update -q && apt-get install -y -q ca-certificates curl
+          curl -fsSLO https://michaljaniszewski204.github.io/papieros-aktualizacje/pool/papieros-repozytorium/papieros-repozytorium_1.0.0_all.deb
+          apt-get install -y ./papieros-repozytorium_1.0.0_all.deb
+          apt-get update -o APT::Update::Error-Mode=any
+      - name: Pobierz wszystkie pakiety z podpisanego spisu
+        run: |
+          set -eu
+          cd "$(mktemp -d)" && chmod 777 .
+          lista=$(sed -n 's/^Package: //p' /var/lib/apt/lists/michaljaniszewski204*_Packages | sort -u)
+          apt-get download $lista
+          ls -l
+          apt-cache policy palarnia papieros-system
+          # Komplet ma się dać zainstalować razem z zależnościami z Debiana
+          apt-get install -s --no-install-recommends $lista | tail -n 3
