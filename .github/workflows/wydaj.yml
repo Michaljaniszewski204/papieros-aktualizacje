@@ -1,0 +1,52 @@
+# Wydaje aktualizacje PapierOS. Uruchamia się po dodaniu pakietów do repo/pool,
+# ale klucz podpisujący dostaje dopiero po zgodzie właściciela (środowisko „wydanie”).
+name: Wydaj aktualizacje
+on:
+  push:
+    branches: [main]
+    paths: ['repo/pool/**']
+  workflow_dispatch:
+
+# Dwa wydania naraz mogłyby się pomieszać
+concurrency:
+  group: wydanie
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  podpisz:
+    # Tylko gałąź main: kod z cudzej gałęzi nie zobaczy klucza
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: wydanie
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -q && sudo apt-get install -y -q apt-utils gnupg gpgv
+      - name: Podpisz spis pakietów
+        env:
+          KLUCZ_TAJNY: ${{ secrets.KLUCZ }}
+          HASLO_KLUCZA: ${{ secrets.HASLO_KLUCZA }}
+        run: |
+          export KLUCZE="$RUNNER_TEMP/klucze"
+          trap 'gpgconf --homedir "$KLUCZE" --kill gpg-agent || true; rm -rf "$KLUCZE"' EXIT
+          install -d -m 700 "$KLUCZE"
+          GNUPGHOME=$KLUCZE gpg --batch --quiet --import <<<"$KLUCZ_TAJNY"
+          ./repozytorium.sh podpisz
+          ./repozytorium.sh lista | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: repo
+
+  opublikuj:
+    needs: podpisz
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4

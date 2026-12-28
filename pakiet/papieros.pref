@@ -1,0 +1,9 @@
+# Z repozytorium PapierOS bierzemy tylko własne pakiety. Reszta systemu pochodzi z Debiana,
+# nawet jeśli trafi tu przez pomyłkę pakiet o takiej samej nazwie.
+Package: *
+Pin: release o=PapierOS
+Pin-Priority: -1
+
+Package: papieros-* palarnia
+Pin: release o=PapierOS
+Pin-Priority: 500
