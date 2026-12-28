@@ -17,9 +17,9 @@ umask 022
 
 blad() { echo "Błąd: $*" >&2; exit 1; }
 
-# Do samego wkładania plików wystarczy dpkg
+# Do wkładania plików i pakietu z adresem wystarczy dpkg
 programy=(dpkg-deb)
-case ${1:-} in wloz | lista) ;; *) programy+=(gpg gpgv apt-ftparchive) ;; esac
+case ${1:-} in wloz | lista | pakiet) ;; *) programy+=(gpg gpgv apt-ftparchive) ;; esac
 for p in "${programy[@]}"; do
   command -v "$p" >/dev/null || blad "brakuje programu $p. Zainstaluj: sudo apt install gnupg gpgv apt-utils dpkg"
 done
