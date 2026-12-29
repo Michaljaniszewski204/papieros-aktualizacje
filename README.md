@@ -1,7 +1,9 @@
 # Aktualizacje PapierOS
 
 Stąd PapierOS pobiera nowe wersje swoich części. To repozytorium pakietów apt, a nie kod źródłowy.
-Aktualizacje instaluje się w panelu Palarnia (Ustawienia, Serwer, „Zainstaluj poprawki”) albo poleceniem `papieros dymek`.
+Od Palarni 0.21 instalują się same nad ranem. Można je też zainstalować w panelu Palarnia (Ustawienia, Serwer, „Zainstaluj poprawki”) albo poleceniem `papieros dymek`.
+
+Nie usuwaj z `repo/pool` poprzednich wersji. Serwery pobierają je przed zmianą, żeby móc się cofnąć, a bez nich samoczynna aktualizacja nie ruszy.
 
 ## Nowe wydanie
 
